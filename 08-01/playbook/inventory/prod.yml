@@ -1,9 +1,11 @@
 ---
-  el:
-    hosts:
-      centos7:
-        ansible_connection: docker
-  deb:
-    hosts:
-      ubuntu:
-        ansible_connection: docker
+deb:
+  hosts:
+    ubuntu01:
+      ansible_connection: ssh
+      ansible_host: 10.65.6.200
+el:
+  hosts:
+    fedora01:
+      ansible_connection: ssh
+      ansible_host: 10.65.6.201
