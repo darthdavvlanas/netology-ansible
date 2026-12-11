@@ -9,8 +9,7 @@ el:
     fedora01:
       ansible_connection: ssh
       ansible_host: 10.65.6.201
-localhost:
+local:
   hosts:
     localhost:
-    ansible_connection: local
-    ansible_host: localhost
+      ansible_connection: local
