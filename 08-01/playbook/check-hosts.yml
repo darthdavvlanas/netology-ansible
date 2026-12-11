@@ -1,0 +1,7 @@
+---
+- name: Check Hosts Availability
+  hosts: all
+
+  tasks:
+    - name: Ansiblebuiltinping
+      ansible.builtin.ping:

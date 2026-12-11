@@ -8,3 +8,10 @@
 
 ![Задание2](./screenshots/screen-3.png)
 
+# Задание 4
+
+![Задание4](./screenshots/screen-4.png)
+
+# Задание 5
+
+![Задание5](./screenshots/screen-5.png)
