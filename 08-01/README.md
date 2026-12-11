@@ -15,3 +15,9 @@
 # Задание 5
 
 ![Задание5](./screenshots/screen-5.png)
+
+# Задание 6
+
+![Задание6](./screenshots/screen-6.png)
+
+![Задание6](./screenshots/screen-7.png)
