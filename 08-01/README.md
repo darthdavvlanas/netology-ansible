@@ -39,3 +39,21 @@
 # Задание 11
 
 ![Задание11](./screenshots/screen-11.png)
+
+# Дополнительные задания
+
+## 1
+
+![ДопЗадание1](./screenshots/screen-12.png)
+
+## 2 и 3
+
+![ДопЗадание2](./screenshots/screen-13.png)
+
+# 4
+
+![ДопЗадание4](./screenshots/screen-14.png)
+
+# 5
+
+![ДопЗадание5](./screenshots/screen-15.png)

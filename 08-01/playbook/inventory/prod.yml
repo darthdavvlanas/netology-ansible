@@ -13,3 +13,7 @@ local:
   hosts:
     localhost:
       ansible_connection: local
+fedora:
+  hosts:
+    fedora-docker:
+      ansible_connection: docker
