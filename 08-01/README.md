@@ -18,6 +18,14 @@
 
 # Задание 6
 
-![Задание6](./screenshots/screen-6.png)
+![Задание6](./screenshots/screen-9.png)
 
-![Задание6](./screenshots/screen-7.png)
+# Задание 7
+
+![Задание7](./screenshots/screen-6.png)
+
+![Задание7](./screenshots/screen-7.png)
+
+# Задание 8
+
+![Задание8](./screenshots/screen-8.png)
