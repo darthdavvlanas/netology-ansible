@@ -1,65 +1,125 @@
 ---
 - name: Install Clickhouse
   hosts: clickhouse
+
   handlers:
     - name: Start clickhouse service
       become: true
       ansible.builtin.service:
         name: clickhouse-server
         state: restarted
+
   tasks:
-    - block:
+    - name: Download and Install clickhouse
+      block:
         - name: Get clickhouse distrib
           ansible.builtin.get_url:
             url: "https://packages.clickhouse.com/rpm/stable/{{ item }}-{{ clickhouse_version }}.noarch.rpm"
             dest: "./{{ item }}-{{ clickhouse_version }}.rpm"
+            mode: "0644"
           with_items: "{{ clickhouse_packages }}"
       rescue:
         - name: Get clickhouse distrib
           ansible.builtin.get_url:
             url: "https://packages.clickhouse.com/rpm/stable/clickhouse-common-static-{{ clickhouse_version }}.x86_64.rpm"
             dest: "./clickhouse-common-static-{{ clickhouse_version }}.rpm"
+            mode: "0644"
+
     - name: Install clickhouse packages
       become: true
       ansible.builtin.dnf:
+        disable_gpg_check: true
         name:
           - clickhouse-common-static-{{ clickhouse_version }}.rpm
           - clickhouse-client-{{ clickhouse_version }}.rpm
           - clickhouse-server-{{ clickhouse_version }}.rpm
       notify: Start clickhouse service
+
     - name: Flush handlers
-      meta: flush_handlers
+      ansible.builtin.meta: flush_handlers
+
     - name: Create database
       ansible.builtin.command: "clickhouse-client -q 'create database logs;'"
       register: create_db
-      failed_when: create_db.rc != 0 and create_db.rc !=82
+      failed_when: create_db.rc != 0 and create_db.rc != 82
       changed_when: create_db.rc == 0
+
+    - name: Allow ClickHouse to listen on all interfaces
+      become: true
+      ansible.builtin.replace:
+        path: /etc/clickhouse-server/config.xml
+        regexp: "<!-- <listen_host>::</listen_host> -->"
+        replace: "<listen_host>::</listen_host>"
+      notify: Start clickhouse service
 
 - name: Install Vector
   hosts: vector
+
   handlers:
     - name: Start vector service
       become: true
-      ansible.builtin.service:
+      ansible.builtin.systemd:
         name: vector
         state: restarted
+        enabled: true
+        daemon_reload: true
+
   tasks:
-    - name: Get vector distrib
+    - name: Download Vector archive
       ansible.builtin.get_url:
-        url: "https://install.datadoghq.com/vector/{{  vector_version }}/vector-{{ vector_version }}-1.{{ ansible_architecture }}.rpm"
-        dest: "./vector-{{ vector_version }}-1.{{ ansible_architecture }}.rpm"
-    - name: Install and configure Vector
+        url: "https://install.datadoghq.com/vector/{{ vector_version }}/vector-{{ vector_version }}-x86_64-unknown-linux-gnu.tar.gz"
+        dest: "/tmp/{{ vector_archive_name }}.tar.gz"
+        mode: "0644"
+
+    - name: Configure and install Vector
       become: true
       block:
-        - name: Install Vector
-          ansible.builtin.dnf:
-            name:
-              - vector-{{ vector_version }}-1.{{ ansible_architecture }}.rpm
-        - name: Generate vector config
+        - name: Create vector user
+          ansible.builtin.user:
+            name: vector
+            system: true
+            shell: /sbin/nologin
+            create_home: false
+
+        - name: Ensure /var/lib/vector directory exists
+          ansible.builtin.file:
+            path: /var/lib/vector
+            state: directory
+            owner: vector
+            group: vector
+            mode: "0755"
+
+        - name: Extract Vector archive
+          ansible.builtin.unarchive:
+            src: "/tmp/{{ vector_archive_name }}.tar.gz"
+            dest: "{{ vector_extract_dir }}"
+            remote_src: true
+            creates: "{{ vector_install_dir }}/bin/vector"
+
+        - name: Copy Vector binary to /usr/bin
+          ansible.builtin.copy:
+            src: "{{ vector_install_dir }}/bin/vector"
+            dest: "/usr/bin/vector"
+            mode: "0755"
+            remote_src: true
+
+        - name: Ensure /etc/vector directory exists
+          ansible.builtin.file:
+            path: "/etc/vector"
+            state: directory
+            mode: "0755"
+
+        - name: Deploy vector config
           ansible.builtin.template:
-            backup: true
-            src: "./vector.j2"
+            src: "./template/vector.j2"
             dest: "/etc/vector/vector.yaml"
             mode: "0644"
-            validate: vector validate /etc/vector/vector.yaml
+          notify: Start vector service
+
+        - name: Copy Vector systemd service file
+          ansible.builtin.copy:
+            src: "/opt/vector-x86_64-unknown-linux-gnu/etc/systemd/vector.service"
+            dest: "/usr/lib/systemd/system/vector.service"
+            mode: "0644"
+            remote_src: true
           notify: Start vector service
