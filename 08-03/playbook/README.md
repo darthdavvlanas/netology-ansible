@@ -163,3 +163,4 @@ http://<IP-lighthouse-01>/index.html (порт 80)
 
 text
 http://10.65.6.203/?host=10.65.6.201&port=8123
+

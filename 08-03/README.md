@@ -363,3 +363,7 @@ vector-01                  : ok=8    changed=0    unreachable=0    failed=0    s
 
 # Задача 9
 README.md для playbook лежит в папке playbook
+
+Скрин, что lighthouse подключен
+
+![lighthouse](./screenshots/screen-1.png)
